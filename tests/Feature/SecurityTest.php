@@ -61,7 +61,7 @@ class SecurityTest extends TestCase
 
     public function test_log_context_is_recursively_redacted_and_bounded(): void
     {
-        $deep = ['l1' => ['l2' => ['l3' => ['l4' => ['l5' => ['l6' => 'too deep']]]]]];
+        $deep = ['l1' => ['l2' => ['l3' => ['l4' => ['l5' => ['l6' => ['l7' => ['l8' => ['l9' => ['l10' => 'too deep']]]]]]]]]];
         Log::info('ctx', [
             'password' => 'p@ss',
             'nested' => ['api_key' => 'k1', 'Authorization' => 'Bearer x', 'keep' => 'visible'],
@@ -86,7 +86,7 @@ class SecurityTest extends TestCase
         $this->assertLessThan(9000, strlen($ctx['str']), 'Stringable → capped');
         $this->assertSame('[Filtered]', $ctx['js']['token'] ?? '', 'JsonSerializable → its data, redacted');
         $this->assertSame(1, $ctx['js']['ok'] ?? 0, 'JsonSerializable keeps non-secret data');
-        $this->assertIsString($ctx['deep']['l1']['l2']['l3']['l4'] ?? null, 'depth capped');
+        $this->assertIsString($ctx['deep']['l1']['l2']['l3']['l4']['l5']['l6']['l7']['l8']['l9'] ?? null, 'depth capped at max_depth (10)');
         $this->assertLessThan(9000, strlen($ctx['long'] ?? ''), 'long strings capped');
         $this->assertStringContainsString('truncated', $ctx['long'] ?? '', 'long strings carry a truncation marker');
     }

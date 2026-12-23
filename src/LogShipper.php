@@ -50,7 +50,10 @@ class LogShipper
     public const MAX_FIELD_BYTES = 65536;
 
     /** Redaction limits for context / bodies / metadata. */
-    public const MAX_DEPTH = 5;
+    public const MAX_DEPTH = 10;
+
+    /** Nesting kept before an array becomes "[array(n)]" — set from config('observera.max_depth'). */
+    public static int $maxDepth = self::MAX_DEPTH;
 
     public const MAX_STRING = 8192;
 
@@ -422,7 +425,7 @@ class LogShipper
         if ($value === null || is_scalar($value)) {
             return $value;
         }
-        if ($depth >= self::MAX_DEPTH) {
+        if ($depth >= self::$maxDepth) {
             return is_array($value) ? '[array('.count($value).')]' : '[object '.get_debug_type($value).']';
         }
         if (is_array($value)) {

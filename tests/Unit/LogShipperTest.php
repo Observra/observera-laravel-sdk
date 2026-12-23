@@ -183,4 +183,20 @@ class LogShipperTest extends TestCase
         $this->assertTrue(mb_check_encoding($clean['logs'][0]['message'], 'UTF-8'), 'message scrubbed to valid UTF-8');
         $this->assertTrue(mb_check_encoding($clean['logs'][0]['ctx']['k'], 'UTF-8'), 'nested value scrubbed to valid UTF-8');
     }
+
+    public function test_redact_depth_follows_max_depth(): void
+    {
+        // data → orders → nodes → [0] → lineItems: depth 5, the old hard limit.
+        $ctx = ['data' => ['orders' => ['nodes' => [['lineItems' => ['edges' => [['node' => ['qty' => 2]]]]]]]]];
+
+        $this->assertSame(2, LogShipper::redact($ctx)['data']['orders']['nodes'][0]['lineItems']['edges'][0]['node']['qty'], 'default keeps depth 5+');
+
+        $old = LogShipper::$maxDepth;
+        try {
+            LogShipper::$maxDepth = 5;
+            $this->assertSame('[array(1)]', LogShipper::redact($ctx)['data']['orders']['nodes'][0]['lineItems'], 'past max_depth an array becomes a count label');
+        } finally {
+            LogShipper::$maxDepth = $old;
+        }
+    }
 }

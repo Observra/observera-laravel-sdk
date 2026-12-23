@@ -93,6 +93,7 @@ class ObserveraServiceProvider extends ServiceProvider
         if ($keys !== '' && @preg_match('~(?:'.$keys.')~i', '') !== false) {
             LogShipper::$redactKeys = $keys;
         }
+        LogShipper::$maxDepth = max(1, (int) ($config['max_depth'] ?? LogShipper::MAX_DEPTH));
 
         // ---- logs (+ exceptions carried in log context) ----
         $this->app['events']->listen(MessageLogged::class, function (MessageLogged $e) use ($shipper, $monitor, $identity) {

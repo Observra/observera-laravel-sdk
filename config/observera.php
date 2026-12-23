@@ -58,6 +58,10 @@ return [
     // boundary and marked. 0 = no cap (the API still cuts each field at 64KB).
     'max_body' => (int) env('OBSERVERA_MAX_BODY', 8192),
 
+    // How deep log context / job metadata is kept. Deeper arrays ship as
+    // "[array(n)]" (n = element count). Each field is still cut at 64KB.
+    'max_depth' => (int) env('OBSERVERA_MAX_DEPTH', 10),
+
     // Ship the raw (redacted, capped) queue payload on job rows. Off by default:
     // the payload is the serialized command — constructor args, often PII.
     // Off = a metadata summary (displayName, uuid, maxTries, timeout, backoff, delay).

@@ -236,7 +236,7 @@ Look a trace up across all your projects with `GET /api/v1/traces/{traceId}`.
 
 What leaves your app, and what is done to it first:
 
-- **Log / exception context, job metadata** — recursively redacted (depth 5,
+- **Log / exception context, job metadata** — recursively redacted (depth `max_depth`, default 10,
   strings capped at 8KB). Values under keys matching `redact_keys` become
   `[Filtered]`. Objects become labels: a model is `App\Models\User#12` (never its
   attributes), a `Throwable` `{class, message}`, `Stringable` its (capped)
@@ -281,6 +281,7 @@ What leaves your app, and what is done to it first:
 | `queue_name` | `OBSERVERA_QUEUE_NAME` | `observera` | dedicated queue |
 | `capture_bodies` | `OBSERVERA_CAPTURE_BODIES` | `true` | outbound HTTP bodies at all |
 | `max_body` | `OBSERVERA_MAX_BODY` | `8192` | bytes; 0 = no cap |
+| `max_depth` | `OBSERVERA_MAX_DEPTH` | `10` | context nesting kept; deeper arrays become `[array(n)]` |
 | `capture_job_payload` | `OBSERVERA_CAPTURE_JOB_PAYLOAD` | `false` | raw (redacted) queue payload |
 | `max_output` | `OBSERVERA_MAX_OUTPUT` | `65536` | scheduled output tail, bytes; 0 = all |
 | `redact_keys` | `OBSERVERA_REDACT_KEYS` (appended) | `pass(word)?, secret, token, api[_-]?key, auth, cookie, session, card, cvv, ssn, private[_-]?key, credential` | regex fragments, case-insensitive, match anywhere in the key |
