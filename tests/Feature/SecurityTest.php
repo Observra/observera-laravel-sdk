@@ -332,6 +332,19 @@ class SecurityTest extends TestCase
         $this->assertSame('abc', $hit, 'cache read unaffected');
     }
 
+    public function test_framework_internal_cache_keys_are_not_recorded(): void
+    {
+        // what every queue worker does on each loop
+        Cache::get('illuminate:queue:restart');
+        Cache::get('illuminate:queues:paused');
+        Cache::put('orders:7', 'x', 60);
+
+        $patterns = array_column($this->sent('cache'), 'key_pattern');
+
+        $this->assertNotContains('illuminate:queue:restart', $patterns);
+        $this->assertSame(['orders:{id}'], array_values(array_unique($patterns)), 'app keys still recorded');
+    }
+
     public function test_source_snippets_are_relative_and_never_from_config(): void
     {
         // An app root outside vendor/ (testbench's skeleton lives in vendor/, so every frame there is "vendor").

@@ -383,8 +383,11 @@ class ObserveraServiceProvider extends ServiceProvider
         foreach ($cacheOps as $event => $op) {
             $this->app['events']->listen($event, function ($e) use ($shipper, $monitor, $op) {
                 try {
-                    if (str_starts_with((string) ($e->key ?? ''), 'observera:')) {
-                        return; // the SDK's own breaker state
+                    $key = (string) ($e->key ?? '');
+                    // the SDK's own breaker state, and Laravel's internals: every queue
+                    // worker checks illuminate:queue:restart / queues:paused on each loop
+                    if (str_starts_with($key, 'observera:') || str_starts_with($key, 'illuminate:')) {
+                        return;
                     }
                     $ttl = (int) ($e->seconds ?? 0);
                     $shipper->recordCache($this->cacheOp($op, $e, $monitor, $e->value ?? null, $op === 'write' ? ($ttl > 0 ? $ttl : -1) : 0));
